@@ -221,9 +221,9 @@ defmodule MyApp.UserProjector do
   project %UserCreated{} = evt, _meta, fn multi ->
     user = %User{
       id: evt.user_id,
-      email: to_string(evt.email),
-      name: to_string(evt.name),
-      age: to_integer(evt.age)
+    email: safe_to_string(evt.email),
+    name: safe_to_string(evt.name),
+    age: safe_to_integer(evt.age)
     }
     
     Ecto.Multi.insert(multi, :user, user)
@@ -231,7 +231,7 @@ defmodule MyApp.UserProjector do
 
   project %UserUpdated{} = evt, meta, fn multi ->
     set_fields = [
-      name: to_string(evt.name),
+      name: safe_to_string(evt.name),
       updated_at: meta.created_at
     ]
 
@@ -257,11 +257,11 @@ Commanded Utils provides 30+ utility functions for common operations:
 import CommandedUtils.Helpers
 
 # Type conversions
-to_decimal("10.50")           # #Decimal<10.50>
-to_atom("active")             # :active
-to_integer("42")              # 42
-to_boolean("true")            # true
-to_string(:active)            # "active"
+safe_to_decimal("10.50")           # #Decimal<10.50>
+safe_to_atom("active")             # :active
+safe_to_integer("42")              # 42
+safe_to_boolean("true")            # true
+safe_to_string(:active)            # "active"
 
 # DateTime parsing (using Ecto.Type.cast)
 {:ok, dt} = parse_utc_datetime("2024-01-01 12:00:00")  # ~U[2024-01-01 12:00:00Z]
@@ -302,8 +302,8 @@ project %OrderCreated{} = evt, _meta, fn multi ->
 
   order = %Order{
     id: evt.order_id,
-    amount: to_decimal(evt.amount),
-    status: to_atom(evt.status),
+    amount: safe_to_decimal(evt.amount),
+    status: safe_to_atom(evt.status),
     order_date: order_date,
     due_date: due_date,
     created_at: created_at
@@ -411,7 +411,7 @@ defmodule MyApp.ItemAggregate do
       state
       | item_id: evt.item_id,
         name: evt.name,
-        price: to_decimal(evt.price)
+        price: safe_to_decimal(evt.price)
     }
   end
   
@@ -423,7 +423,7 @@ defmodule MyApp.ItemAggregate do
     %__MODULE__{
       state
       | name: evt.name,
-        price: to_decimal(evt.price)
+        price: safe_to_decimal(evt.price)
     }
   end
   
